@@ -10,7 +10,7 @@
     "start:parallel": "XTASK_SCAN_WORKERS=auto pnpm start",
     "start:single-worker": "XTASK_SCAN_WORKERS=1 pnpm start",
     "start:prod:parallel": "XTASK_SCAN_WORKERS=auto pnpm run start:prod",
-    "dev": "nodemon --watch main.ts --watch src --ext ts,html,js,css --exec \"node -r ts-node/register main.ts\"",
+    "dev": "nodemon --watch main.ts --watch src --watch views --watch public --ext ts,html,js,css --exec \"node -r ts-node/register main.ts\"",
     "typecheck": "turbo run typecheck:app",
     "typecheck:app": "tsc --noEmit",
     "clean": "rimraf dist",
@@ -46,7 +46,7 @@
     "@types/supertest": "^6.0.3",
     "cpy-cli": "^5.0.0",
     "nodemon": "^3.1.10",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.4",
     "supertest": "^7.1.0",
     "ts-node": "^10.9.2",
     "turbo": "^2.9.16",
@@ -54,5 +54,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "pnpm": {
+    "overrides": {
+      "nodemon@3.1.14>minimatch": "11.0.12"
+    }
   }
 }

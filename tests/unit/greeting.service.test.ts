@@ -1,12 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { appConfig } from "../../src/app.config";
 import { GreetingService } from "../../src/greeting.service";
 
 test("GreetingService returns the home page model", () => {
   const service = new GreetingService();
   const model = service.getHomeModel();
 
-  assert.equal(model.title, "xTaskJS TypeScript Starter");
+  assert.equal(model.title, appConfig.name);
+  assert.equal(model.subtitle, appConfig.description);
   assert.match(model.repository, /xtaskjs\/xtask/);
   assert.match(model.runtime, /Express adapter/);
 });

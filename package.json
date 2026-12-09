@@ -47,7 +47,7 @@
     "cpy-cli": "^5.0.0",
     "nodemon": "^3.1.10",
     "rimraf": "^6.1.4",
-    "supertest": "^7.1.0",
+    "supertest": "^7.3.2",
     "ts-node": "^10.9.2",
     "turbo": "^2.9.16",
     "typescript": "^5.9.3"

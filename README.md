@@ -39,7 +39,7 @@ Si ya tienes instalado el [CLI de xTaskJS](https://xtaskjs.io/documentation/cli)
 
 ```bash
 pnpm start                      # Arranque normal
-pnpm dev                        # Reinicio al editar los archivos observados en main.ts y src/
+pnpm dev                        # Reinicio al editar código, vistas o archivos estáticos
 pnpm build                      # Compila TypeScript y copia vistas y assets a dist/
 NODE_ENV=production pnpm run start:prod  # Compila y ejecuta la aplicación desde dist/
 ```

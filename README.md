@@ -138,3 +138,7 @@ Reset rápido recomendado:
 ```bash
 pnpm run clean:dev && pnpm start
 ```
+
+## Compatibilidad con xTaskJS 1.1
+
+El adaptador Express 2 registra la vista `home` y monta los archivos de `public/` en `/assets`. Si copiaste el starter anterior, cambia `/app.css` y `/app.js` a `/assets/app.css` y `/assets/app.js`. Los datos de la vista se escapan por defecto.

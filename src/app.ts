@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import "reflect-metadata";
 import express, { Express } from "express";
 import { CreateApplication, XTaskHttpApplication } from "@xtaskjs/core";
@@ -20,12 +21,25 @@ export async function createStarterApplication(
   options: CreateStarterAppOptions = {},
 ): Promise<StarterApplication> {
   const expressApp = express();
+  const { templateEngine, staticFiles } = options.adapterOptions ?? {};
+  const adapter = new ExpressAdapter(expressApp, {
+    templateEngine: {
+      viewsPath: resolve(__dirname, "../views"),
+      ...templateEngine,
+      views: { home: "home.html", ...templateEngine?.views },
+    },
+    staticFiles: {
+      publicPath: resolve(__dirname, "../public"),
+      urlPrefix: "/assets",
+      ...staticFiles,
+    },
+  });
 
   const application = await CreateApplication({
     container: appConfig.container,
     hotManifestWatcher: appConfig.hotManifestWatcher,
     prebuiltManifest: appConfig.prebuiltManifest,
-    adapter: new ExpressAdapter(expressApp, options.adapterOptions),
+    adapter,
     autoListen: options.autoListen ?? false,
     server: {
       host: options.host ?? appConfig.host,

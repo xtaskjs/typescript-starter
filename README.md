@@ -1,144 +1,99 @@
-# typescript-starter
+<p align="center">
+  <a href="https://xtaskjs.io/"><img src="https://raw.githubusercontent.com/xtaskjs/xtask/main/docs/assets/xtask-mark.svg" width="72" height="72" alt="Logotipo de xTaskJS"></a>
+</p>
 
-Starter en TypeScript para xTaskJS con adapter de Express.
+<h1 align="center">xTaskJS TypeScript Starter</h1>
 
-Repositorio base de referencia:
-https://github.com/xtaskjs/xtask
+<p align="center">Plantilla para crear una aplicación TypeScript con xTaskJS y Express.</p>
 
-## Incluye
+<p align="center">
+  <a href="#inicio-rápido">Inicio rápido</a> ·
+  <a href="https://xtaskjs.io/documentation">Documentación</a> ·
+  <a href="https://github.com/xtaskjs/xtask/releases">Releases</a>
+</p>
 
-- Estructura TypeScript bajo `src/`
-- Controladores y servicios con DI de xTaskJS
-- Runtime HTTP con `@xtaskjs/express-http`
-- Vistas en `views/` y assets estáticos en `public/`
-- Tests unitarios e integración
-- Build de producción a `dist/`
+## Qué incluye
 
-## Dependencias xTaskJS actualizadas
+Una página de inicio en `/` y una ruta de salud en `/health`. La plantilla muestra cómo conectar un controlador, un servicio con inyección de dependencias, una vista HTML y archivos estáticos. Incluye pruebas unitarias, pruebas HTTP y una compilación de producción en `dist/`. No necesita Docker ni una base de datos para arrancar.
 
-- `@xtaskjs/common` `^1.0.47`
-- `@xtaskjs/core` `^1.0.47`
-- `@xtaskjs/express-http` `^1.0.44`
+## Inicio rápido
 
-## Gestión de proyecto
-
-Este starter está alineado con el workspace actual de xTaskJS:
-
-- Gestor de paquetes: `pnpm` (`packageManager: pnpm@10.0.0`)
-- Orquestación de tareas: `turbo` (archivo `turbo.json`)
-- Workspace: `pnpm-workspace.yaml`
-
-## Instalación
+Usa **Node.js 22** y **pnpm 10.0.0**, la versión fijada en `package.json`. En Windows, ejecuta los ejemplos de terminal desde WSL.
 
 ```bash
-pnpm install
-```
-
-## Ejecutar
-
-```bash
+git clone https://github.com/xtaskjs/typescript-starter.git mi-app
+cd mi-app
+pnpm install --frozen-lockfile
 pnpm start
 ```
 
-URL por defecto:
-
-```text
-http://127.0.0.1:3000
-```
-
-## Arranque paralelo (nuevo)
-
-xTaskJS puede escanear autoload candidates en paralelo usando workers.
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000) o comprueba el arranque en otra terminal:
 
 ```bash
-pnpm run start:parallel
+curl -fsS http://127.0.0.1:3000/health
 ```
 
-Para depuración en modo single-worker:
+Si ya tienes instalado el [CLI de xTaskJS](https://xtaskjs.io/documentation/cli), puedes generar el proyecto con `xtask create mi-app` en lugar de clonar este repositorio.
+
+## Desarrollo y producción
 
 ```bash
-pnpm run start:single-worker
+pnpm start                      # Arranque normal
+pnpm dev                        # Reinicio al editar los archivos observados en main.ts y src/
+pnpm build                      # Compila TypeScript y copia vistas y assets a dist/
+NODE_ENV=production pnpm run start:prod  # Compila y ejecuta la aplicación desde dist/
 ```
 
-Para ejecutar build + arranque de produccion con workers automaticos:
+## Pruebas
 
 ```bash
-pnpm run start:prod:parallel
+pnpm typecheck
+pnpm test
+pnpm run test:unit
+pnpm run test:integration
 ```
 
-## Configuración de arranque (nueva)
+`typecheck`, `test` y `build` usan [Turborepo](turbo.json). Sus tareas internas son `typecheck:app`, `test:app` y `build:app`.
 
-El starter ahora aplica el patrón moderno de bootstrap visto en los samples de `xtaskjs/xtask`:
+## Dónde empezar a editar
 
-- `container.resolutionStrategy` (`XTASK_DI_STRATEGY=eager|lazy`)
-- `container.metricsEnabled` (`XTASK_DI_METRICS=false` para desactivar)
-- `hotManifestWatcher.enabled` en `development`
-- `hotManifestWatcher.debounceMs` (`XTASK_HOT_DEBOUNCE_MS`, default `60`)
-- `prebuiltManifest.enabled` en `production`
+| Archivo o carpeta | Para qué sirve |
+| --- | --- |
+| [`src/app.ts`](src/app.ts) | Inicializa xTaskJS y configura el adaptador Express, las vistas y los estáticos. |
+| [`src/app.config.ts`](src/app.config.ts) | Define el host, el puerto y las opciones de arranque. |
+| [`src/home.controller.ts`](src/home.controller.ts), [`src/greeting.service.ts`](src/greeting.service.ts) | Ejemplo de controlador con un servicio inyectado. |
+| [`views/home.html`](views/home.html), [`public/`](public/) | Vista `home` y archivos servidos bajo `/assets/`. |
+| [`tests/`](tests/) | Pruebas unitarias y de integración HTTP. |
 
-El manifiesto generado por xTaskJS (`.xtask-manifest.json`) queda ignorado en git.
+## Configuración de arranque
 
-## Variables útiles
+| Variable | Valor por defecto | Uso |
+| --- | --- | --- |
+| `HOST`, `PORT` | `127.0.0.1`, `3000` | Dirección y puerto de escucha. |
+| `XTASK_DI_STRATEGY` | `lazy` | Usa `eager` si quieres resolver las dependencias al arrancar. |
+| `XTASK_DI_METRICS` | Habilitada | Usa `false` para desactivar las métricas de DI. |
+| `XTASK_HOT_DEBOUNCE_MS` | `60` | Espera en milisegundos del vigilante del manifiesto con `NODE_ENV=development`. |
+| `XTASK_SCAN_WORKERS` | Sin sobrescribir | Los scripts de abajo permiten seleccionar el modo de escaneo. |
 
 ```bash
 HOST=0.0.0.0 PORT=4000 pnpm start
-XTASK_DI_STRATEGY=eager pnpm start
-XTASK_DI_METRICS=false pnpm start
-XTASK_HOT_DEBOUNCE_MS=120 pnpm start
-XTASK_SCAN_WORKERS=1 pnpm start
+pnpm run start:parallel       # Escaneo con workers automáticos
+pnpm run start:single-worker  # Escaneo con un solo worker
+NODE_ENV=production pnpm run start:prod:parallel
 ```
 
-## Scripts
+Con `NODE_ENV=production` se habilita el manifiesto precompilado. Si el arranque no detecta un controlador o un servicio nuevo, detén la app y ejecuta `pnpm run clean:dev && pnpm start` para regenerar el manifiesto.
 
-- `pnpm start`: arranque normal
-- `pnpm run start:parallel`: arranque con workers automáticos
-- `pnpm run start:single-worker`: arranque forzando 1 worker
-- `pnpm run start:prod:parallel`: build + arranque de producción con workers automáticos
-- `pnpm run dev`: modo watch con nodemon
-- `pnpm run typecheck`: chequeo de tipos vía `turbo`
-- `pnpm run clean:dev`: borra `dist/` y `.xtask-manifest.json` para reset rápido de desarrollo
-- `pnpm test`: todos los tests vía `turbo`
-- `pnpm run test:unit`: solo unit tests
-- `pnpm run test:integration`: solo integration tests
-- `pnpm run build`: build de app vía `turbo`
-- `pnpm run start:prod`: build y arranque desde `dist/`
+## Migración a xTaskJS 1.1
 
-## Turbo tasks
+El adaptador Express 2 registra la vista como `home` y monta `public/` en `/assets`. Si migras una copia anterior del starter, cambia las referencias de `/app.css` y `/app.js` a `/assets/app.css` y `/assets/app.js`. Los valores que se pasan a la vista se escapan por defecto. Consulta [`package.json`](package.json) y el [lockfile](pnpm-lock.yaml) para ver las versiones que usa la plantilla.
 
-El proyecto expone tareas internas para orquestación con `turbo`:
+## Recursos
 
-- `build:app`
-- `test:app`
-- `typecheck:app`
+- [Framework y ejemplos](https://github.com/xtaskjs/xtask)
+- [Guía del CLI](https://xtaskjs.io/documentation/cli)
+- [Issues de la plantilla](https://github.com/xtaskjs/typescript-starter/issues)
 
-Comandos directos:
+## Licencia
 
-```bash
-pnpm run turbo:build
-pnpm run turbo:test
-```
-
-## Troubleshooting del manifiesto
-
-Si notas que no detecta nuevos controladores/servicios o cambios de decoradores:
-
-1. Deten la app.
-2. Elimina el manifiesto cacheado.
-3. Arranca de nuevo.
-
-```bash
-rm -f .xtask-manifest.json
-pnpm start
-```
-
-En desarrollo, `hotManifestWatcher` ya esta habilitado automaticamente, pero borrar el manifiesto sigue siendo util cuando hubo cambios estructurales grandes.
-
-Reset rápido recomendado:
-
-```bash
-pnpm run clean:dev && pnpm start
-```
-
-## Compatibilidad con xTaskJS 1.1
-
-El adaptador Express 2 registra la vista `home` y monta los archivos de `public/` en `/assets`. Si copiaste el starter anterior, cambia `/app.css` y `/app.js` a `/assets/app.css` y `/assets/app.js`. Los datos de la vista se escapan por defecto.
+MIT, según [`package.json`](package.json).
